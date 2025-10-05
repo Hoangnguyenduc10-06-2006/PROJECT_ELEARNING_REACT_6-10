@@ -1,0 +1,281 @@
+import {
+  Avatar,
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  Divider,
+  FormControl,
+  InputLabel,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  Pagination,
+  Paper,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  type SelectChangeEvent,
+} from "@mui/material";
+import FolderCopyIcon from "@mui/icons-material/FolderCopy";
+import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
+import AppsIcon from "@mui/icons-material/Apps";
+import SettingsIcon from "@mui/icons-material/Settings";
+import HelpIcon from "@mui/icons-material/Help";
+import NotificationsIcon from "@mui/icons-material/Notifications";
+import React, { useState } from "react";
+import Brightness1Icon from "@mui/icons-material/Brightness1";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+export default function LessionManager() {
+  // xử lý sự kiện của lọc theo trạng thái
+  const [age, setAge] = React.useState("");
+
+  const handleChange = (event: SelectChangeEvent) => {
+    setAge(event.target.value as string);
+  };
+
+  // khu vuc xu ly cua table
+  function createData(
+    name: string,
+    status: "Đang hoạt dộng" | "Ngừng hoạt động"
+  ) {
+    return { name, status };
+  }
+
+  const rows = [
+    createData("Lập trình C", "Đang hoạt dộng"),
+    createData("Lập trình Frontend với ReactJS", "Ngừng hoạt động"),
+    createData("Lập trình Backend với Spring boot", "Đang hoạt dộng"),
+    createData("Lập trình Frontend với VueJS", "Ngừng hoạt động"),
+    createData("Cấu trúc dữ liệu và giải thuật", "Đang hoạt dộng"),
+    createData("Phân tích và thiết kế hệ thống", "Ngừng hoạt động"),
+    createData("Toán cao cấp ", "Đang hoạt dộng"),
+    createData("Tiếng Anh chuyên ngành", "Ngừng hoạt động"),
+  ];
+
+  // khu cuc xu ly check box
+  const [checkBox,setCheckBox]=useState<boolean>(false)
+  const label = { inputProps: { "aria-label": "Checkbox demo" } };
+  return (
+    <div className="flex">
+      {/* sidebar trai */}
+      <div className="bg-[#F6F8F9] h-screen w-[15%]">
+        <Box
+          sx={{
+            width: "100%",
+            maxWidth: 208,
+            bgcolor: "#F6F8F9",
+            margin: "10px",
+          }}
+        >
+          <nav aria-label="main mailbox folders">
+            <List>
+              <ListItem disablePadding className="flex gap-8">
+                <img
+                  className="ml-4"
+                  src="https://res.cloudinary.com/dgw3ijzxk/image/upload/v1759702642/book_hn03pw.png"
+                ></img>
+                <div>
+                  <div className="font-semibold text-[14px] leading-[24px] text-[#252C32]">
+                    Study Tracher
+                  </div>
+                  <div className="font-normal text-[12px] leading-[16px] text-[#84919A]">
+                    Quản ly tiến độ học tập
+                  </div>
+                </div>
+              </ListItem>
+              <ListItem disablePadding>
+                <ListItemButton>
+                  <ListItemIcon>
+                    <TrendingUpIcon></TrendingUpIcon>
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="thông kê"
+                    sx={{
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "24px",
+                    }}
+                  />
+                </ListItemButton>
+              </ListItem>
+              <ListItem disablePadding>
+                <ListItemButton>
+                  <ListItemIcon>
+                    <LibraryBooksIcon></LibraryBooksIcon>
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="Quản lý môn học"
+                    sx={{
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "24px",
+                    }}
+                  />
+                </ListItemButton>
+              </ListItem>
+              <ListItem disablePadding>
+                <ListItemButton>
+                  <ListItemIcon>
+                    <FolderCopyIcon></FolderCopyIcon>
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="Quản lý bài học"
+                    sx={{
+                      fontWeight: "400",
+                      fontSize: "14px",
+                      lineHeight: "24px",
+                    }}
+                  />
+                </ListItemButton>
+              </ListItem>
+            </List>
+          </nav>
+          <Divider />
+        </Box>
+      </div>
+      {/* main */}
+      <div className=" h-screen w-[85%]">
+        {/* treen cungf */}
+        <div className=" h-[65px] flex justify-between items-center p-[20px]">
+          <AppsIcon></AppsIcon>
+          <div className="flex gap-[16px] items-center">
+            <NotificationsIcon></NotificationsIcon>
+            <HelpIcon></HelpIcon>
+            <SettingsIcon></SettingsIcon>
+            <Avatar alt="Remy Sharp" src="/static/images/avatar/1.jpg" />
+          </div>
+        </div>
+
+        <div className=" pl-[20px] pr-[20px]">
+          <div className="flex justify-between items-center">
+            <div
+              style={{
+                fontWeight: 600,
+                fontSize: "24px",
+                lineHeight: "24px",
+                color: "#000000",
+              }}
+            >
+              Bài học
+            </div>
+            <div className="flex gap-[8px]">
+              <FormControl sx={{ width: 259 }} size="small">
+                <InputLabel id="demo-simple-select-label">
+                  Lọc theo trạng thái
+                </InputLabel>
+                <Select
+                  labelId="demo-simple-select-label"
+                  id="demo-simple-select"
+                  value={age}
+                  label="Lọc theo trạng thái"
+                  onChange={handleChange}
+                >
+                  <MenuItem value={"Ngừng hoạt động"}>Ngừng hoạt động</MenuItem>
+                  <MenuItem value={"Ngừng hoạt động"}>Đang hoạt động</MenuItem>
+                </Select>
+              </FormControl>
+
+              <Button variant="contained">Thêm mới môn học</Button>
+            </div>
+          </div>
+        </div>
+        {/* table */}
+        <TableContainer component={Paper} sx={{ marginTop: 1 }}>
+          <Table sx={{ minWidth: 650 }} aria-label="simple table">
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ background: "#EAECF0", color: "#667085" }}>
+                  <Checkbox {...label} defaultChecked />
+                </TableCell>
+                <TableCell sx={{ background: "#EAECF0", color: "#667085" }}>
+                  Tên môn học
+                </TableCell>
+                <TableCell
+                  align="left"
+                  sx={{ background: "#EAECF0", color: "#667085" }}
+                >
+                  Trạng thái
+                </TableCell>
+
+                <TableCell
+                  align="left"
+                  sx={{ background: "#EAECF0", color: "#667085" }}
+                >
+                  Chức năng
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow
+                  key={row.name}
+                  sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                >
+                  <TableCell component="th" scope="row">
+                    <Checkbox {...label} defaultChecked= {checkBox}/>
+                  </TableCell>
+                  <TableCell component="th" scope="row">
+                    {row.name}
+                  </TableCell>
+                  <TableCell align="left">
+                    <div>
+                      <Chip
+                        sx={{
+                          color:
+                            row.status === "Đang hoạt dộng"
+                              ? "#027A48"
+                              : "#B91C1C",
+                          background:
+                            row.status === "Đang hoạt dộng"
+                              ? "#ECFDF3"
+                              : "#FEF2F2",
+                        }}
+                        icon={
+                          <Brightness1Icon
+                            sx={{ width: 8, height: 8 }}
+                            color={
+                              row.status === "Đang hoạt dộng"
+                                ? "success"
+                                : "warning"
+                            }
+                          />
+                        }
+                        label={row.status}
+                      />
+                    </div>
+                  </TableCell>
+                  <TableCell align="left">
+                    <div className="flex gap-5">
+                      <button>
+                        <DeleteIcon sx={{ color: "#FF0101" }}></DeleteIcon>
+                      </button>
+                      <button>
+                        <EditIcon sx={{ color: "#FF9500" }}></EditIcon>
+                      </button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Pagination
+          className="flex justify-center mt-3"
+          count={20}
+          variant="outlined"
+          shape="rounded"
+        />
+      </div>
+    </div>
+  );
+}
