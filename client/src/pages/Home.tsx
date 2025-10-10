@@ -8,6 +8,8 @@ import FacebookSharpIcon from "@mui/icons-material/FacebookSharp";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import { FaTiktok } from "react-icons/fa";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import LogoutIcon from "@mui/icons-material/Logout";
 import {
   Breadcrumbs,
   Button,
@@ -20,7 +22,9 @@ import {
 import { useState } from "react";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import PersonIcon from "@mui/icons-material/Person";
+import { NavLink, useNavigate } from "react-router-dom";
 export default function Home() {
+  const navigate = useNavigate();
   //khu vực xử lý chủ/môn học/bài học
   const [aria_label, set_aria_label] = useState<string>("Home");
   function handleClick(event: React.MouseEvent<HTMLDivElement, MouseEvent>) {
@@ -108,6 +112,13 @@ export default function Home() {
       [theme.breakpoints.up("sm")]: {},
     },
   }));
+  // logout
+  const handleLogOut = () => {
+    const confirmLogout = window.confirm("dang xuat");
+    if (confirmLogout) {
+      navigate("/");
+    }
+  };
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -131,10 +142,10 @@ export default function Home() {
                 Trang chủ
               </Link>
               <Link underline="always" color="inherit" href="">
-                Môn học
+                <NavLink to={"/subject_Manager"}>Môn học</NavLink>
               </Link>
               <Link underline="always" color="inherit" href="">
-                Bài học
+                <NavLink to={"/lession_manager"}>Bài học</NavLink>
               </Link>
             </Breadcrumbs>
           </div>
@@ -142,6 +153,9 @@ export default function Home() {
           <div className="flex gap-4">
             <FavoriteIcon></FavoriteIcon>
             <PersonIcon></PersonIcon>
+            <button onClick={handleLogOut}>
+              <LogoutIcon></LogoutIcon>
+            </button>
           </div>
         </Toolbar>
       </AppBar>
@@ -161,14 +175,45 @@ export default function Home() {
               <CardContent>
                 <Typography
                   gutterBottom
-                  sx={{ color: "text.secondary", fontSize: 14 }}
+                  sx={{
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "32px",
+                    color: "#000000",
+                  }}
                 >
                   HTML cơ bản
                 </Typography>
                 <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                  sesion01
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 01: Tổng quan về HTML</div>
+                  </div>
                 </Typography>
-                <Typography variant="body2">session02</Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 02: Thẻ Inline và Block</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 03: Thẻ hình ảnh </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 04: Thẻ chuyển trang</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 05: Thẻ Semantic</div>
+                  </div>
+                </Typography>
               </CardContent>
               <CardActions className="flex justify-center">
                 <Button
@@ -186,18 +231,44 @@ export default function Home() {
               <CardContent>
                 <Typography
                   gutterBottom
-                  sx={{ color: "text.secondary", fontSize: 14 }}
+                  sx={{
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "32px",
+                    color: "#000000",
+                  }}
                 >
-                  Word of the Day
+                  CSS cơ bản
                 </Typography>
-                <Typography variant="h5" component="div"></Typography>
                 <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                  adjective
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 01: Tổng quan về CSS </div>
+                  </div>
                 </Typography>
-                <Typography variant="body2">
-                  well meaning and kindly.
-                  <br />
-                  {'"a benevolent smile"'}
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 02: Nhúng CSS vào trang Web</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 03: Position </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 04: Flexbox</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 05: Animation </div>
+                  </div>
                 </Typography>
               </CardContent>
               <CardActions className="flex justify-center">
@@ -216,18 +287,44 @@ export default function Home() {
               <CardContent>
                 <Typography
                   gutterBottom
-                  sx={{ color: "text.secondary", fontSize: 14 }}
+                  sx={{
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "32px",
+                    color: "#000000",
+                  }}
                 >
-                  Word of the Day
+                  JavaScript cơ bản
                 </Typography>
-                <Typography variant="h5" component="div"></Typography>
                 <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                  adjective
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 01: Tổng quan ngôn ngữ JavaScript</div>
+                  </div>
                 </Typography>
-                <Typography variant="body2">
-                  well meaning and kindly.
-                  <br />
-                  {'"a benevolent smile"'}
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 02: Khai báo biến</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 03: Câu lệnh điều kiện</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 04: Vòng lặp </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 05: Mảng</div>
+                  </div>
                 </Typography>
               </CardContent>
               <CardActions className="flex justify-center">
@@ -248,18 +345,44 @@ export default function Home() {
               <CardContent>
                 <Typography
                   gutterBottom
-                  sx={{ color: "text.secondary", fontSize: 14 }}
+                  sx={{
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "32px",
+                    color: "#000000",
+                  }}
                 >
-                  Word of the Day
+                  Lập trình với React.js
                 </Typography>
-                <Typography variant="h5" component="div"></Typography>
                 <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                  adjective
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 01: Tổng quan về React.js </div>
+                  </div>
                 </Typography>
-                <Typography variant="body2">
-                  well meaning and kindly.
-                  <br />
-                  {'"a benevolent smile"'}
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 02: Props, State, Event </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 03: React hook </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 04: UI Framework</div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 05: React Router</div>
+                  </div>
                 </Typography>
               </CardContent>
               <CardActions className="flex justify-center">
@@ -278,18 +401,44 @@ export default function Home() {
               <CardContent>
                 <Typography
                   gutterBottom
-                  sx={{ color: "text.secondary", fontSize: 14 }}
+                  sx={{
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "32px",
+                    color: "#000000",
+                  }}
                 >
-                  Word of the Day
+                  Lập trình với Java
                 </Typography>
-                <Typography variant="h5" component="div"></Typography>
                 <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                  adjective
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 01: Tổng quan về ngôn ngữ Java</div>
+                  </div>
                 </Typography>
-                <Typography variant="body2">
-                  well meaning and kindly.
-                  <br />
-                  {'"a benevolent smile"'}
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 02: Khai báo biến </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 03: Câu lệnh điều kiện </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 04: Vòng lặp </div>
+                  </div>
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
+                  <div className="flex gap-3">
+                    <CheckCircleOutlineIcon></CheckCircleOutlineIcon>
+                    <div>Session 05: Mảng</div>
+                  </div>
                 </Typography>
               </CardContent>
               <CardActions className="flex justify-center">
@@ -308,30 +457,29 @@ export default function Home() {
               <CardContent>
                 <Typography
                   gutterBottom
-                  sx={{ color: "text.secondary", fontSize: 14 }}
-                >
-                  Word of the Day
-                </Typography>
-                <Typography variant="h5" component="div"></Typography>
-                <Typography sx={{ color: "text.secondary", mb: 1.5 }}>
-                  adjective
-                </Typography>
-                <Typography variant="body2">
-                  well meaning and kindly.
-                  <br />
-                  {'"a benevolent smile"'}
-                </Typography>
-              </CardContent>
-              <CardActions className="flex justify-center">
-                <Button
-                  size="small"
                   sx={{
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "32px",
                     color: "#000000",
                   }}
                 >
-                  xem thêm
-                </Button>
-              </CardActions>
+                  Lập trình C
+                </Typography>
+                <Typography
+                  sx={{
+                    color: "text.secondary",
+                    mb: 1.5,
+                    height: "200px",
+                    display: "flex",
+                    justifyContent: "center",
+                  }}
+                >
+                  <div className="flex justify-center items-center">
+                    <div>Chưa có bài tập nào</div>
+                  </div>
+                </Typography>
+              </CardContent>
             </Card>
           </div>
         </div>

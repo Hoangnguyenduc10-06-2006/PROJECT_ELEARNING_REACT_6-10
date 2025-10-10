@@ -1,18 +1,18 @@
 import React from "react";
+
+import ModalAddSubject from "./components/modalAddSubject";
+import ModalUpdateSubject from "./components/ModalUpdateSubject";
+import ModalDelete from "./components/ModalDelete";
+import { RouterProvider } from "react-router-dom";
+import { router } from "./routes/Router";
+import SnackbarSuccess from "./components/SnackbarSuccess";
 import Register from "./pages/Register";
-import Login from "./pages/Login";
-import Home from "./pages/Home";
 import SubjectManager from "./pages/SubjectManager";
-import LessionManager from "./pages/LessionManager";
 
 export default function App() {
   return (
     <div>
-      {/* <Login></Login>
-      <Register></Register> */}
-      {/* <Home></Home> */}
-      {/* <SubjectManager></SubjectManager> */}
-      <LessionManager></LessionManager>
+      <RouterProvider router={router}></RouterProvider>
     </div>
   );
 }

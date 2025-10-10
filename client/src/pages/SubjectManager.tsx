@@ -32,17 +32,31 @@ import AppsIcon from "@mui/icons-material/Apps";
 import SettingsIcon from "@mui/icons-material/Settings";
 import HelpIcon from "@mui/icons-material/Help";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { IoSearchCircleOutline } from "react-icons/io5";
 import Brightness1Icon from "@mui/icons-material/Brightness1";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import ModalAddSubject from "../components/ModalAddSubject";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import axios from "axios";
+import ModalDelete from "../components/ModalDelete";
 export default function SubjectManager() {
   // xử lý sự kiện của lọc theo trạng thái
   const [age, setAge] = React.useState("");
+  const [listSubject, setListSubject] = useState([]);
 
-  const handleChange = (event: SelectChangeEvent) => {
+  const [page, setPage] = useState(1);
+  const [totalPage, setTotalPage] = useState(1);
+  const limit = 5;
+  const [searchTerm, setSearchTerm] = useState("");
+  const [fiterStatus, setFiterStatus] = useState("");
+
+  const [openModalDelete, setOpenModalDelete] = useState<boolean>(true);
+  const [itemDelete, setItemDelete] = useState<string>("");
+  const handleChangeStatus = (event: SelectChangeEvent) => {
     setAge(event.target.value as string);
+    setFiterStatus(event.target.value);
   };
 
   //khu vuv xu ly tim mon hoc theo ten
@@ -85,24 +99,94 @@ export default function SubjectManager() {
     },
   }));
 
-  // khu vuc xu ly cua table
-  function createData(
-    name: string,
-    status: "Đang hoạt dộng" | "Ngừng hoạt động"
-  ) {
-    return { name, status };
-  }
+  const handleSearchChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setSearchTerm(event.target.value);
+  };
 
-  const rows = [
-    createData("Lập trình C", "Đang hoạt dộng"),
-    createData("Lập trình Frontend với ReactJS", "Ngừng hoạt động"),
-    createData("Lập trình Backend với Spring boot", "Đang hoạt dộng"),
-    createData("Lập trình Frontend với VueJS", "Ngừng hoạt động"),
-    createData("Cấu trúc dữ liệu và giải thuật", "Đang hoạt dộng"),
-    createData("Phân tích và thiết kế hệ thống", "Ngừng hoạt động"),
-    createData("Toán cao cấp ", "Đang hoạt dộng"),
-    createData("Tiếng Anh chuyên ngành", "Ngừng hoạt động"),
-  ];
+  // khu vuc xu ly cua table
+  const ListSubject = async () => {
+    try {
+      const response = await axios.get("http://localhost:8081/subject");
+      setListSubject(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // khu vuc xu ly phan trang
+
+  const getSubjects = async (page: number) => {
+    try {
+      const res = await axios.get(
+        "http://localhost:8081/subject?_sort=subject_name&_order=desc",
+        {
+          params: {
+            _page: page,
+            _limit: limit,
+            subject_name_like: searchTerm,
+            subject_status_like: fiterStatus,
+          },
+        }
+      );
+
+      setListSubject(res.data);
+
+      // Tổng số môn học (JSON Server tự gửi header này)
+      const totalCount = parseInt(res.headers["x-total-count"], 10);
+      setTotalPage(Math.ceil(totalCount / limit));
+    } catch (err) {
+      console.error("Lỗi khi lấy danh sách môn học:", err);
+    }
+  };
+
+  const handleChangePage = (
+    event: React.ChangeEvent<unknown>,
+    value: number
+  ) => {
+    setPage(value);
+  };
+
+  //khu vuc xu ly open modal thêm
+  const [open, setOpen] = useState<boolean>(false);
+  const handleOpenAdd = () => {
+    setOpen(true);
+  };
+  const handleClodeAdd = () => {
+    setOpen(false);
+  };
+
+  // xoa
+// const resultModalDelete=()=>{
+
+// }
+
+  const handleDelete = async (id: number) => {
+    try {
+      const res = await axios.get(`http://localhost:8081/subject/${id}`);
+
+      setItemDelete(res.data.subject_name);
+      // await axios.delete(`http://localhost:8081/subject/${id}`);
+      // Gọi lại API sau khi xóa để cập nhật bảng
+      
+      setOpenModalDelete(true)
+      
+      getSubjects();
+    } catch (err) {
+      console.error("Lỗi khi xóa môn học:", err);
+    }
+  };
+
+  const handleCloseModalDelete = () => {
+    setOpenModalDelete(false);
+  };
+  // khuc xu ly useEffect
+  useEffect(() => {
+    // ListSubject();
+    getSubjects(page);
+  }, [open, page, searchTerm, fiterStatus]);
+
   return (
     <div className="flex">
       {/* sidebar trai */}
@@ -216,24 +300,28 @@ export default function SubjectManager() {
                   id="demo-simple-select"
                   value={age}
                   label="Lọc theo trạng thái"
-                  onChange={handleChange}
+                  onChange={handleChangeStatus}
                 >
                   <MenuItem value={"Ngừng hoạt động"}>Ngừng hoạt động</MenuItem>
-                  <MenuItem value={"Ngừng hoạt động"}>Đang hoạt động</MenuItem>
+                  <MenuItem value={"Đang hoạt động"}>Đang hoạt động</MenuItem>
                 </Select>
               </FormControl>
 
-              <Button variant="contained">Thêm mới môn học</Button>
+              <Button variant="contained" onClick={handleOpenAdd}>
+                Thêm mới môn học
+              </Button>
             </div>
           </div>
           <div className="flex justify-end mt-2">
             <Search className="flex items-center justify-end">
               <SearchIconWrapper>
-                <IoSearchCircleOutline size={"small"} />
+                <IoSearchCircleOutline fontSize={"small"} />
               </SearchIconWrapper>
               <StyledInputBase
+                value={searchTerm}
                 placeholder="Tìm Kiếm môn học theo tên..."
                 inputProps={{ "aria-label": "search" }}
+                onChange={handleSearchChange}
               />
             </Search>
           </div>
@@ -245,6 +333,9 @@ export default function SubjectManager() {
               <TableRow>
                 <TableCell sx={{ background: "#EAECF0", color: "#667085" }}>
                   Tên môn học
+                  <ArrowUpwardIcon
+                    sx={{ width: 10, height: 10 }}
+                  ></ArrowUpwardIcon>
                 </TableCell>
                 <TableCell
                   align="left"
@@ -261,24 +352,24 @@ export default function SubjectManager() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((row) => (
+              {listSubject.map((row) => (
                 <TableRow
-                  key={row.name}
+                  key={row.id}
                   sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
                 >
                   <TableCell component="th" scope="row">
-                    {row.name}
+                    {row.subject_name}
                   </TableCell>
                   <TableCell align="left">
                     <div>
                       <Chip
                         sx={{
                           color:
-                            row.status === "Đang hoạt dộng"
+                            row.subject_status === "Đang hoạt động"
                               ? "#027A48"
                               : "#B91C1C",
                           background:
-                            row.status === "Đang hoạt dộng"
+                            row.subject_status === "Đang hoạt động"
                               ? "#ECFDF3"
                               : "#FEF2F2",
                         }}
@@ -286,19 +377,23 @@ export default function SubjectManager() {
                           <Brightness1Icon
                             sx={{ width: 8, height: 8 }}
                             color={
-                              row.status === "Đang hoạt dộng"
+                              row.subject_status === "Đang hoạt động"
                                 ? "success"
                                 : "warning"
                             }
                           />
                         }
-                        label={row.status}
+                        label={row.subject_status}
                       />
                     </div>
                   </TableCell>
                   <TableCell align="left">
                     <div className="flex gap-5">
-                      <button>
+                      <button
+                        onClick={() => {
+                          handleDelete(row.id);
+                        }}
+                      >
                         <DeleteIcon sx={{ color: "#FF0101" }}></DeleteIcon>
                       </button>
                       <button>
@@ -313,11 +408,19 @@ export default function SubjectManager() {
         </TableContainer>
         <Pagination
           className="flex justify-center mt-3"
-          count={20}
+          count={totalPage}
+          page={page}
+          onChange={handleChangePage}
           variant="outlined"
           shape="rounded"
         />
       </div>
+      <ModalAddSubject open={open} close={handleClodeAdd}></ModalAddSubject>;
+      <ModalDelete
+        status={openModalDelete}
+        close={handleCloseModalDelete}
+        item={itemDelete}
+      ></ModalDelete>
     </div>
   );
 }
