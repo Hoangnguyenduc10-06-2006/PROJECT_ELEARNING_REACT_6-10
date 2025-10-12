@@ -12,6 +12,7 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
+import axios from "axios";
 const style = {
   position: "absolute",
   top: "50%",
@@ -32,10 +33,22 @@ interface Props {
   status: boolean;
   close: () => void;
   item: string;
+  idDelete: number;
 }
 
-export default function ModalDelete({ status, close, item }: Props) {
+export default function ModalDelete({ status, close, item, idDelete }: Props) {
   const [open, setOpen] = React.useState(status);
+
+  const handleDelete = async () => {
+    try {
+      await axios.delete(`http://localhost:8081/subject/${idDelete}`);
+
+      close();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   return (
     <div>
       <div>
@@ -111,6 +124,7 @@ export default function ModalDelete({ status, close, item }: Props) {
                   width: "70px",
                   height: "45px",
                 }}
+                onClick={handleDelete}
               >
                 Xóa
               </Button>

@@ -12,6 +12,8 @@ import {
   RadioGroup,
   TextField,
 } from "@mui/material";
+import axios from "axios";
+import SnackbarUpdate from "./SnackbarUpdate";
 const style = {
   position: "absolute",
   top: "50%",
@@ -28,12 +30,88 @@ const style = {
   p: 4,
 };
 
-export default function ModalUpdateSubject() {
-  const [open, setOpen] = React.useState(false);
+interface Open {
+  open: boolean;
+  close: () => void;
+  idEdit: number | null;
+  itemEdit: string | null;
+  itemEditStatus: string | null;
+}
+
+export default function ModalUpdateSubject({
+  open,
+  close,
+  idEdit,
+  itemEdit,
+  itemEditStatus,
+}: Open) {
+  const [valueInput, setValueInput] = React.useState<string | null>(itemEdit);
+  const [errorInput, setErrorInput] = React.useState<string | null>();
+
+  const [valueStatus, setValueStatus] = React.useState<string | null>(
+    itemEditStatus
+  );
+  const [openSnackbarEdit, setOpenSnackbarEdit] = React.useState(false);
+
+  //khu xu ly thay doi
+  const handleChangeInput = async (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setValueInput(e.target.value);
+    if (e.target.value === "") {
+      setValueInput(null);
+      setErrorInput("empty");
+    } else {
+      try {
+        const response = await axios.get(
+          `http://localhost:8081/subject?subject_name=${e.target.value}`
+        );
+        if (response.data.length > 0) {
+          setErrorInput("exist");
+          setValueInput(null);
+        } else {
+          setErrorInput(e.target.value);
+          setValueInput(e.target.value);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  };
+  // khu vuc xu ly status mới
+  const handleStatus = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      setValueStatus(e.target.value);
+    }
+  };
+  //ham xử ly api cap nhat
+  const handleClick = async () => {
+    try {
+      const response = await axios.put(
+        `http://localhost:8081/subject/${idEdit}`,
+        {
+          subject_name: valueInput,
+          subject_status: valueStatus,
+          subject_time: new Date().toISOString(),
+        }
+      );
+      setOpenSnackbarEdit(true);
+      setErrorInput(null);
+      close();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  React.useEffect(() => {
+    setValueInput(itemEdit);
+    setValueStatus(itemEditStatus);
+  }, [itemEdit, itemEditStatus]);
+
   return (
     <div>
       <Modal
-        open={true}
+        open={open}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
@@ -43,15 +121,36 @@ export default function ModalUpdateSubject() {
               <div className="font-semibold text-[20px] leading-[24px]">
                 Cập nhật môn học
               </div>
-              <CloseIcon></CloseIcon>
+              <button onClick={close}>
+                {" "}
+                <CloseIcon></CloseIcon>
+              </button>
             </div>
           </Typography>
           <Typography id="modal-modal-description" sx={{ mt: 2 }}>
             <TextField
+              value={valueInput}
               sx={{ width: "100%" }}
               id="outlined-basic"
               label="Tên môn học"
-              variant="filled"
+              variant="outlined"
+              onChange={(e) => {
+                handleChangeInput(e);
+              }}
+              error={
+                errorInput === "empty"
+                  ? true
+                  : errorInput === "exist"
+                  ? true
+                  : false
+              }
+              helperText={
+                errorInput === "empty"
+                  ? "Tên môn học không được bỏ trống"
+                  : errorInput === "exist"
+                  ? "Tên môn học đã được sử dụng"
+                  : ""
+              }
             />
           </Typography>
 
@@ -64,11 +163,15 @@ export default function ModalUpdateSubject() {
                 row
                 aria-labelledby="demo-row-radio-buttons-group-label"
                 name="row-radio-buttons-group"
+                value={valueStatus}
+                onChange={(e) => {
+                  handleStatus(e);
+                }}
               >
                 <FormControlLabel
-                  value="Đang hoạt dộng"
+                  value="Đang hoạt động"
                   control={<Radio />}
-                  label="Đang hoạt dộng"
+                  label="Đang hoạt động"
                 />
                 <FormControlLabel
                   value="Ngừng hoạt động"
@@ -77,34 +180,41 @@ export default function ModalUpdateSubject() {
                 />
               </RadioGroup>
             </FormControl>
+            <div className="flex justify-end gap-1 ">
+              <Button
+                variant="text"
+                sx={{
+                  background: "#E4E4E7",
+                  borderRadius: "10px",
+                  color: "black",
+                  width: "70px",
+                  height: "45px",
+                }}
+                onClick={close}
+              >
+                Hủy
+              </Button>
+              <Button
+                variant="contained"
+                sx={{
+                  background: "#007AFF",
+                  borderRadius: "10px",
+                  width: "70px",
+                  height: "45px",
+                }}
+                onClick={handleClick}
+                disabled={valueInput === null ? true : false}
+              >
+                Lưu
+              </Button>
+            </div>
           </Typography>
-          <div className="flex justify-end gap-1 ">
-            <Button
-              variant="text"
-              sx={{
-                background: "#E4E4E7",
-                borderRadius: "10px",
-                color: "black",
-                width: "70px",
-                height: "45px",
-              }}
-            >
-              Hủy
-            </Button>
-            <Button
-              variant="contained"
-              sx={{
-                background: "#007AFF",
-                borderRadius: "10px",
-                width: "70px",
-                height: "45px",
-              }}
-            >
-              Lưu
-            </Button>
-          </div>
         </Box>
       </Modal>
+      <SnackbarUpdate
+        status={openSnackbarEdit}
+        onClose={() => setOpenSnackbarEdit(false)}
+      ></SnackbarUpdate>
     </div>
   );
 }

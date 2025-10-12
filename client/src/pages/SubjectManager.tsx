@@ -41,6 +41,8 @@ import ModalAddSubject from "../components/ModalAddSubject";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import axios from "axios";
 import ModalDelete from "../components/ModalDelete";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ModalUpdateSubject from "../components/ModalUpdateSubject";
 export default function SubjectManager() {
   // xử lý sự kiện của lọc theo trạng thái
   const [age, setAge] = React.useState("");
@@ -49,11 +51,19 @@ export default function SubjectManager() {
   const [page, setPage] = useState(1);
   const [totalPage, setTotalPage] = useState(1);
   const limit = 5;
+  const [sort, setSort] = useState("subject_name");
+  const [order, setOrder] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [fiterStatus, setFiterStatus] = useState("");
 
-  const [openModalDelete, setOpenModalDelete] = useState<boolean>(true);
+  const [openModalDelete, setOpenModalDelete] = useState<boolean>(false);
   const [itemDelete, setItemDelete] = useState<string>("");
+  const [idDelete, setIdDelete] = useState<number>(0);
+
+  const [idEdit, setIdEdit] = useState<number>(0);
+  const [itemEdit, setItemEdit] = useState<string>("");
+  const [itemEditStatus, setItemEditStatus] = useState<string>("");
+
   const handleChangeStatus = (event: SelectChangeEvent) => {
     setAge(event.target.value as string);
     setFiterStatus(event.target.value);
@@ -99,37 +109,34 @@ export default function SubjectManager() {
     },
   }));
 
-  const handleSearchChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(event.target.value);
   };
 
   // khu vuc xu ly cua table
-  const ListSubject = async () => {
-    try {
-      const response = await axios.get("http://localhost:8081/subject");
-      setListSubject(response.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  // const ListSubject = async () => {
+  //   try {
+  //     const response = await axios.get("http://localhost:8081/subject");
+  //     setListSubject(response.data);
+  //   } catch (error) {
+  //     console.log("lỗi ở table",error);
+  //   }
+  // };
 
   // khu vuc xu ly phan trang
 
   const getSubjects = async (page: number) => {
     try {
-      const res = await axios.get(
-        "http://localhost:8081/subject?_sort=subject_name&_order=desc",
-        {
-          params: {
-            _page: page,
-            _limit: limit,
-            subject_name_like: searchTerm,
-            subject_status_like: fiterStatus,
-          },
-        }
-      );
+      const res = await axios.get(` http://localhost:8081/subject`, {
+        params: {
+          _page: page,
+          _limit: limit,
+          _sort: sort,
+          _order: order === true ? "asc" : "desc",
+          subject_name_like: searchTerm,
+          subject_status_like: fiterStatus,
+        },
+      });
 
       setListSubject(res.data);
 
@@ -147,6 +154,22 @@ export default function SubjectManager() {
   ) => {
     setPage(value);
   };
+  //khu xử lý open modal edit
+  const [openedit, setOpenEdit] = useState<boolean>(false);
+  const handleEditSubject = async (id: number) => {
+    try {
+      const response = await axios.get(`http://localhost:8081/subject/${id}`);
+      setIdEdit(response.data.id);
+      setItemEdit(response.data.subject_name);
+      setItemEditStatus(response.data.subject_status);
+      setOpenEdit(true);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const handleClodeEdit = () => {
+    setOpenEdit(false);
+  };
 
   //khu vuc xu ly open modal thêm
   const [open, setOpen] = useState<boolean>(false);
@@ -157,22 +180,19 @@ export default function SubjectManager() {
     setOpen(false);
   };
 
-  // xoa
-// const resultModalDelete=()=>{
-
-// }
+  // khu vuc xu ly chuc nang  xoa api
+  //comfirm xoa ben modal
 
   const handleDelete = async (id: number) => {
     try {
       const res = await axios.get(`http://localhost:8081/subject/${id}`);
 
       setItemDelete(res.data.subject_name);
-      // await axios.delete(`http://localhost:8081/subject/${id}`);
-      // Gọi lại API sau khi xóa để cập nhật bảng
-      
-      setOpenModalDelete(true)
-      
+      setIdDelete(res.data.id);
+      setOpenModalDelete(true);
+
       getSubjects();
+      setPage(1);
     } catch (err) {
       console.error("Lỗi khi xóa môn học:", err);
     }
@@ -181,11 +201,18 @@ export default function SubjectManager() {
   const handleCloseModalDelete = () => {
     setOpenModalDelete(false);
   };
+  // khu vực xử lý button sắp xếp
+  const handleSort = () => {
+    setOrder(!order);
+  };
+
+  // khu vực xử lý edit
+
   // khuc xu ly useEffect
   useEffect(() => {
     // ListSubject();
     getSubjects(page);
-  }, [open, page, searchTerm, fiterStatus]);
+  }, [open, page, searchTerm, fiterStatus, order]);
 
   return (
     <div className="flex">
@@ -231,9 +258,13 @@ export default function SubjectManager() {
                 </ListItemButton>
               </ListItem>
               <ListItem disablePadding>
-                <ListItemButton>
+                <ListItemButton
+                  sx={{ background: "#D7EDFF", color: "#0E73F6" }}
+                >
                   <ListItemIcon>
-                    <LibraryBooksIcon></LibraryBooksIcon>
+                    <LibraryBooksIcon
+                      sx={{ background: "#D7EDFF", color: "#0E73F6" }}
+                    ></LibraryBooksIcon>
                   </ListItemIcon>
                   <ListItemText
                     primary="Quản lý môn học"
@@ -333,9 +364,17 @@ export default function SubjectManager() {
               <TableRow>
                 <TableCell sx={{ background: "#EAECF0", color: "#667085" }}>
                   Tên môn học
-                  <ArrowUpwardIcon
-                    sx={{ width: 10, height: 10 }}
-                  ></ArrowUpwardIcon>
+                  <button onClick={handleSort}>
+                    {order === true ? (
+                      <ArrowUpwardIcon
+                        sx={{ width: 15, height: 15 }}
+                      ></ArrowUpwardIcon>
+                    ) : (
+                      <ArrowDownwardIcon
+                        sx={{ width: 15, height: 15 }}
+                      ></ArrowDownwardIcon>
+                    )}
+                  </button>
                 </TableCell>
                 <TableCell
                   align="left"
@@ -396,7 +435,11 @@ export default function SubjectManager() {
                       >
                         <DeleteIcon sx={{ color: "#FF0101" }}></DeleteIcon>
                       </button>
-                      <button>
+                      <button
+                        onClick={() => {
+                          handleEditSubject(row.id);
+                        }}
+                      >
                         <EditIcon sx={{ color: "#FF9500" }}></EditIcon>
                       </button>
                     </div>
@@ -416,10 +459,18 @@ export default function SubjectManager() {
         />
       </div>
       <ModalAddSubject open={open} close={handleClodeAdd}></ModalAddSubject>;
+      <ModalUpdateSubject
+        open={openedit}
+        close={handleClodeEdit}
+        idEdit={idEdit}
+        itemEdit={itemEdit}
+        itemEditStatus={itemEditStatus}
+      ></ModalUpdateSubject>
       <ModalDelete
         status={openModalDelete}
         close={handleCloseModalDelete}
         item={itemDelete}
+        idDelete={idDelete}
       ></ModalDelete>
     </div>
   );

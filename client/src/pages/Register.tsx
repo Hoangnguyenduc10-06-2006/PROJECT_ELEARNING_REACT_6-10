@@ -11,6 +11,7 @@ interface infoAccUser {
   name: string | null;
   email: string | null;
   password: string | null;
+  create_at: string;
 }
 export default function Register() {
   // validate dữ liệu
@@ -141,6 +142,7 @@ export default function Register() {
       name: name,
       email: email,
       password: password,
+      create_at: new Date().toISOString(),
     };
     try {
       const reponse = await axios.post(
@@ -156,8 +158,6 @@ export default function Register() {
       setComfirmPassWord("");
       setSubmit(false);
 
-      
-
       setTimeout(() => {
         navigate("/");
       }, 1000);
@@ -168,7 +168,6 @@ export default function Register() {
 
   useEffect(() => {
     validateRegister();
-    
   }, [firstName, name, email, password, checked, comfirmPassWord]);
 
   return (
